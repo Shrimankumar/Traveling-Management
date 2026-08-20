@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voyageur — Book flights, stays & trips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E2E2B;
+    --teal:#0F3D38;
+    --teal-2:#155248;
+    --sand:#F3ECDD;
+    --paper:#FBF8F1;
+    --coral:#E8663D;
+    --coral-dark:#C94F29;
+    --sky:#4FA3C4;
+    --gold:#D8A73D;
+    --line:rgba(14,46,43,0.14);
+    --white:#ffffff;
+    --radius:14px;
+    --shadow:0 8px 30px rgba(14,46,43,0.12);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'IBM Plex Sans', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+  input,select{font-family:inherit;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  img{max-width:100%; display:block;}
+
+  :focus-visible{outline:2px solid var(--coral); outline-offset:2px;}
+
+  /* ===== Layout shell ===== */
+  .app{min-height:100vh; display:flex; flex-direction:column;}
+  .container{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  /* ===== Header ===== */
+  header.site{
+    position:sticky; top:0; z-index:50;
+    background:var(--teal); color:var(--paper);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .site-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:1180px; margin:0 auto;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces', serif; font-size:22px; font-weight:700; color:var(--paper);
+  }
+  .logo .mark{
+    width:30px; height:30px; border-radius:50%;
+    background:var(--coral);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--paper); font-size:14px; transform:rotate(-15deg);
+  }
+  nav.main-nav{display:flex; gap:28px; align-items:center;}
+  nav.main-nav button.navlink{
+    background:none; color:rgba(251,248,241,0.8); font-size:14.5px; font-weight:500;
+    padding:6px 2px; border-bottom:2px solid transparent; transition:.15s;
+  }
+  nav.main-nav button.navlink:hover, nav.main-nav button.navlink.active{
+    color:var(--paper); border-bottom-color:var(--coral);
+  }
+  .header-actions{display:flex; align-items:center; gap:14px;}
+  select#currencySelect{
+    background:rgba(255,255,255,0.08); color:var(--paper); border:1px solid rgba(255,255,255,0.2);
+    border-radius:8px; padding:7px 10px; font-size:13px;
+  }
+  select#currencySelect option{color:#111;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 20px; border-radius:999px; font-weight:600; font-size:14.5px;
+    transition:transform .12s ease, box-shadow .12s ease, background .15s;
+  }
+  .btn-primary{background:var(--coral); color:#fff;}
+  .btn-primary:hover{background:var(--coral-dark); transform:translateY(-1px);}
+  .btn-ghost{background:transparent; color:var(--paper); border:1px solid rgba(255,255,255,0.35);}
+  .btn-ghost:hover{background:rgba(255,255,255,0.1);}
+  .btn-outline{background:transparent; color:var(--teal); border:1.5px solid var(--teal);}
+  .btn-outline:hover{background:var(--teal); color:#fff;}
+  .btn-sm{padding:8px 14px; font-size:13px;}
+  .btn-block{width:100%;}
+  .icon-btn{
+    width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,0.08);
+    color:var(--paper); display:flex; align-items:center; justify-content:center; font-size:16px;
+    position:relative;
+  }
+  .badge-count{
+    position:absolute; top:-3px; right:-3px; background:var(--coral); color:#fff;
+    font-size:10px; font-weight:700; width:16px; height:16px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ===== Hero ===== */
+  .hero{
+    background:
+      radial-gradient(ellipse at top right, rgba(232,102,61,0.25), transparent 55%),
+      linear-gradient(180deg, var(--teal) 0%, var(--teal-2) 100%);
+    color:var(--paper); padding:56px 0 0; position:relative; overflow:hidden;
+  }
+  .hero-route{
+    position:absolute; inset:0; opacity:0.15; pointer-events:none;
+  }
+  .hero-inner{max-width:1180px; margin:0 auto; padding:0 24px; position:relative;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:26px; height:1px; background:var(--gold);}
+  .hero h1{font-size:clamp(34px,5vw,58px); line-height:1.05; max-width:820px; font-weight:600;}
+  .hero h1 em{font-style:italic; color:var(--gold);}
+  .hero p.sub{margin-top:16px; max-width:520px; color:rgba(251,248,241,0.78); font-size:16.5px;}
+
+  /* Search card - boarding pass style */
+  .search-card{
+    background:var(--paper); color:var(--ink); border-radius:18px;
+    margin-top:38px; box-shadow:0 20px 50px rgba(0,0,0,0.25);
+    position:relative; z-index:2;
+  }
+  .tabs{display:flex; padding:6px 6px 0; gap:4px;}
+  .tab{
+    flex:1; padding:14px 10px; text-align:center; font-weight:600; font-size:14.5px;
+    color:var(--ink); opacity:0.5; border-radius:12px 12px 0 0; background:transparent;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .tab.active{opacity:1; background:var(--sand);}
+  .search-body{padding:24px; background:var(--sand); border-radius:0 0 18px 18px;}
+  .field-row{display:grid; gap:14px; grid-template-columns:repeat(4,1fr);}
+  .field{
+    background:var(--white); border:1px solid var(--line); border-radius:10px; padding:10px 14px;
+  }
+  .field label{
+    display:block; font-size:11px; text-transform:uppercase; letter-spacing:0.06em;
+    color:rgba(14,46,43,0.55); font-weight:600; margin-bottom:4px;
+  }
+  .field input, .field select{
+    width:100%; border:none; background:transparent; font-size:15px; font-weight:500; color:var(--ink);
+  }
+  .field input:focus, .field select:focus{outline:none;}
+  .search-actions{
+    display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:12px;
+  }
+  .filter-chip{
+    font-size:13px; padding:7px 12px; border-radius:999px; background:var(--white);
+    border:1px solid var(--line); color:var(--ink); font-weight:500; display:inline-flex; gap:6px; align-items:center;
+  }
+  .chip-row{display:flex; gap:8px; flex-wrap:wrap;}
+
+  .hero-stats{
+    display:flex; gap:40px; padding:34px 0 46px; color:rgba(251,248,241,0.85); flex-wrap:wrap;
+  }
+  .stat b{display:block; font-family:'Fraunces',serif; font-size:26px; color:var(--paper);}
+  .stat span{font-size:12.5px; text-transform:uppercase; letter-spacing:0.06em; opacity:0.7;}
+
+  /* ===== Generic section ===== */
+  section{padding:64px 0;}
+  .section-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:30px; flex-wrap:wrap; gap:14px;}
+  .section-head h2{font-size:clamp(24px,3vw,34px);}
+  .section-head p{color:rgba(14,46,43,0.6); max-width:480px; margin-top:6px; font-size:15px;}
+  .kicker{font-family:'IBM Plex Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:var(--coral); font-weight:600;}
+
+  /* Ticket-style result cards */
+  .results-grid{display:grid; gap:18px;}
+  .ticket{
+    display:grid; grid-template-columns:1fr auto; background:var(--white);
+    border-radius:16px; box-shadow:var(--shadow); overflow:hidden; border:1px solid var(--line);
+  }
+  .ticket-main{padding:22px 24px;}
+  .ticket-top{display:flex; align-items:center; gap:14px; margin-bottom:14px;}
+  .airline-tag{
+    width:38px; height:38px; border-radius:10px; background:var(--sand); display:flex; align-items:center;
+    justify-content:center; font-weight:700; color:var(--teal); font-family:'Fraunces',serif;
+  }
+  .ticket-route{display:flex; align-items:center; gap:14px; flex:1;}
+  .route-point b{font-size:20px; font-family:'IBM Plex Mono',monospace;}
+  .route-point span{display:block; font-size:12px; color:rgba(14,46,43,0.55);}
+  .route-line{flex:1; height:1px; background:repeating-linear-gradient(to right, var(--line) 0 6px, transparent 6px 12px); position:relative;}
+  .route-line::after{content:'✈'; position:absolute; left:50%; top:-9px; transform:translateX(-50%); font-size:13px; color:var(--coral);}
+  .ticket-meta{display:flex; gap:18px; font-size:13px; color:rgba(14,46,43,0.65); flex-wrap:wrap;}
+  .ticket-meta b{color:var(--ink);}
+  .ticket-side{
+    background:var(--sand); padding:22px; display:flex; flex-direction:column; align-items:flex-end;
+    justify-content:center; gap:10px; min-width:170px; border-left:2px dashed rgba(14,46,43,0.2); position:relative;
+  }
+  .ticket-side::before,.ticket-side::after{
+    content:''; position:absolute; width:16px; height:16px; background:var(--paper); border-radius:50%; left:-9px;
+  }
+  .ticket-side::before{top:-8px;} .ticket-side::after{bottom:-8px;}
+  .price{font-family:'Fraunces',serif; font-size:26px; color:var(--teal); font-weight:700;}
+  .price span{font-size:12px; font-family:'IBM Plex Sans'; font-weight:500; color:rgba(14,46,43,0.55); display:block;}
+  .stars{color:var(--gold); font-size:13px; letter-spacing:1px;}
+  .save-heart{
+    position:absolute; top:14px; left:14px; width:32px; height:32px; border-radius:50%;
+    background:rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center; font-size:15px;
+    color:var(--coral); box-shadow:0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* Hotel cards */
+  .hotel-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .hotel-card{
+    background:var(--white); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line);
+    position:relative;
+  }
+  .hotel-img{height:170px; background:linear-gradient(135deg,var(--sky),var(--teal-2)); position:relative;}
+  .hotel-img .loc-pin{
+    position:absolute; bottom:10px; left:12px; background:rgba(14,46,43,0.75); color:#fff; font-size:11.5px;
+    padding:4px 9px; border-radius:999px; display:flex; align-items:center; gap:5px;
+  }
+  .hotel-body{padding:18px;}
+  .hotel-body h4{font-size:17px; margin-bottom:4px;}
+  .hotel-body .loc{font-size:13px; color:rgba(14,46,43,0.55); margin-bottom:10px;}
+  .hotel-foot{display:flex; justify-content:space-between; align-items:flex-end; margin-top:14px;}
+
+  /* Package cards */
+  .pkg-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .pkg-card{
+    background:var(--teal); color:var(--paper); border-radius:16px; padding:22px; position:relative; overflow:hidden;
+  }
+  .pkg-card::after{
+    content:''; position:absolute; right:-30px; bottom:-30px; width:120px; height:120px; border-radius:50%;
+    background:rgba(232,102,61,0.18);
+  }
+  .pkg-card h4{font-size:20px; margin-bottom:6px; position:relative;}
+  .pkg-card p{font-size:13.5px; color:rgba(251,248,241,0.75); margin-bottom:16px; position:relative;}
+  .pkg-days{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11.5px; background:rgba(255,255,255,0.12);
+    padding:4px 10px; border-radius:999px; margin-bottom:14px; position:relative;
+  }
+
+  .section-alt{background:var(--sand);}
+
+  /* How it works */
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:22px;}
+  .step{position:relative; padding-top:8px;}
+  .step .num{font-family:'Fraunces',serif; font-size:34px; color:var(--coral); opacity:0.4;}
+  .step h4{margin:8px 0 6px;}
+  .step p{font-size:13.5px; color:rgba(14,46,43,0.6);}
+
+  /* Features grid (advanced features) */
+  .feat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  .feat{
+    background:var(--white); border:1px solid var(--line); border-radius:14px; padding:20px; transition:.15s;
+  }
+  .feat:hover{border-color:var(--coral); transform:translateY(-2px);}
+  .feat .fi{font-size:22px; margin-bottom:10px; display:block;}
+  .feat h4{font-size:15px; margin-bottom:6px;}
+  .feat p{font-size:13px; color:rgba(14,46,43,0.6);}
+
+  /* Reviews */
+  .review-card{background:var(--white); border:1px solid var(--line); border-radius:14px; padding:20px;}
+  .review-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  .reviewer{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .avatar{width:36px; height:36px; border-radius:50%; background:var(--sky); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px;}
+
+  footer{background:var(--teal); color:rgba(251,248,241,0.7); padding:48px 0 24px; margin-top:40px;}
+  .foot-grid{display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:30px; padding-bottom:30px;}
+  .foot-grid h5{color:var(--paper); font-family:'Fraunces',serif; font-size:15px; margin-bottom:14px;}
+  .foot-grid a{display:block; font-size:13.5px; margin-bottom:9px; color:rgba(251,248,241,0.7);}
+  .foot-grid a:hover{color:var(--paper);}
+  .foot-bottom{border-top:1px solid rgba(255,255,255,0.1); padding-top:20px; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+  /* ===== Views (SPA-ish) ===== */
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* Booking page */
+  .booking-layout{display:grid; grid-template-columns:1.6fr 1fr; gap:26px; align-items:start;}
+  .panel{background:var(--white); border:1px solid var(--line); border-radius:16px; padding:24px; margin-bottom:20px;}
+  .panel h3{font-size:18px; margin-bottom:16px;}
+  .seat-map{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; max-width:340px;}
+  .seat{
+    aspect-ratio:1; border-radius:6px 6px 3px 3px; background:var(--sand); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--ink);
+  }
+  .seat.taken{background:rgba(14,46,43,0.15); color:rgba(14,46,43,0.3); cursor:not-allowed;}
+  .seat.selected{background:var(--coral); color:#fff; border-color:var(--coral);}
+  .seat.avail:hover{border-color:var(--coral); cursor:pointer;}
+  .legend{display:flex; gap:16px; margin-top:14px; font-size:12px; color:rgba(14,46,43,0.6); align-items:center;}
+  .legend .sw{width:12px; height:12px; border-radius:3px; display:inline-block; margin-right:5px; vertical-align:middle;}
+
+  .room-option{
+    display:flex; justify-content:space-between; align-items:center; padding:14px; border:1px solid var(--line);
+    border-radius:10px; margin-bottom:10px; cursor:pointer; transition:.15s;
+  }
+  .room-option:hover{border-color:var(--sky);}
+  .room-option.selected{border-color:var(--coral); background:rgba(232,102,61,0.05);}
+
+  .addon-row{
+    display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--line);
+  }
+  .addon-row:last-child{border-bottom:none;}
+  .toggle{
+    width:42px; height:24px; background:var(--line); border-radius:999px; position:relative; transition:.2s;
+  }
+  .toggle.on{background:var(--coral);}
+  .toggle .dot{width:18px; height:18px; background:#fff; border-radius:50%; position:absolute; top:3px; left:3px; transition:.2s;}
+  .toggle.on .dot{left:21px;}
+
+  .travelers-split{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line);}
+
+  .summary-row{display:flex; justify-content:space-between; font-size:14px; margin-bottom:10px; color:rgba(14,46,43,0.75);}
+  .summary-row.total{font-weight:700; color:var(--ink); font-size:17px; border-top:1px solid var(--line); padding-top:12px; margin-top:6px;}
+
+  .pay-methods{display:flex; gap:10px; margin-bottom:16px;}
+  .pay-method{
+    flex:1; border:1.5px solid var(--line); border-radius:10px; padding:12px; text-align:center; font-size:13px; font-weight:600;
+  }
+  .pay-method.active{border-color:var(--coral); background:rgba(232,102,61,0.06); color:var(--coral-dark);}
+
+  /* Confirmation */
+  .confirm-box{
+    max-width:560px; margin:60px auto; background:var(--white); border-radius:18px; box-shadow:var(--shadow);
+    text-align:center; padding:44px 34px; border:1px solid var(--line);
+  }
+  .confirm-icon{
+    width:64px; height:64px; border-radius:50%; background:rgba(232,102,61,0.12); color:var(--coral);
+    display:flex; align-items:center; justify-content:center; font-size:30px; margin:0 auto 18px;
+  }
+  .eticket{
+    margin-top:26px; text-align:left; background:var(--sand); border-radius:12px; padding:18px; font-size:13.5px;
+  }
+  .eticket-row{display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line);}
+  .eticket-row:last-child{border:none;}
+
+  /* Dashboard */
+  .dash-layout{display:grid; grid-template-columns:230px 1fr; gap:26px;}
+  .dash-nav{background:var(--white); border:1px solid var(--line); border-radius:14px; padding:14px; height:fit-content;}
+  .dash-nav button{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 12px; border-radius:9px;
+    background:none; font-size:14px; font-weight:500; color:rgba(14,46,43,0.7); margin-bottom:2px;
+  }
+  .dash-nav button.active{background:var(--sand); color:var(--ink); font-weight:600;}
+  .dash-card{background:var(--white); border:1px solid var(--line); border-radius:14px; padding:20px;}
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px;}
+  .stat-box{background:var(--white); border:1px solid var(--line); border-radius:14px; padding:18px;}
+  .stat-box b{font-family:'Fraunces',serif; font-size:26px; display:block; color:var(--teal);}
+  .stat-box span{font-size:12.5px; color:rgba(14,46,43,0.55); text-transform:uppercase; letter-spacing:0.05em;}
+  .booking-row{
+    display:grid; grid-template-columns:auto 1fr auto auto; gap:16px; align-items:center; padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .booking-row:last-child{border:none;}
+  .status-pill{font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em;}
+  .status-pill.upcoming{background:rgba(79,163,196,0.15); color:var(--sky);}
+  .status-pill.completed{background:rgba(14,46,43,0.1); color:rgba(14,46,43,0.6);}
+  .points-track{height:10px; background:var(--sand); border-radius:999px; overflow:hidden; margin:10px 0;}
+  .points-fill{height:100%; background:linear-gradient(90deg,var(--gold),var(--coral)); border-radius:999px;}
+
+  /* Admin */
+  .admin-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;}
+  .bar-chart{display:flex; align-items:flex-end; gap:10px; height:180px; padding-top:10px;}
+  .bar{flex:1; background:linear-gradient(180deg,var(--sky),var(--teal)); border-radius:6px 6px 0 0; position:relative;}
+  .bar span{position:absolute; bottom:-22px; left:0; right:0; text-align:center; font-size:11px; color:rgba(14,46,43,0.55);}
+
+  .toast{
+    position:fixed; bottom:24px; right:24px; background:var(--ink); color:var(--paper); padding:14px 20px;
+    border-radius:10px; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,0.25); display:flex; align-items:center; gap:10px;
+    transform:translateY(120%); opacity:0; transition:.3s ease; z-index:200;
+  }
+  .toast.show{transform:translateY(0); opacity:1;}
+
+  /* ===== Sign-in modal ===== */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(14,46,43,0.55); backdrop-filter:blur(3px);
+    display:flex; align-items:center; justify-content:center; z-index:300; opacity:0; pointer-events:none;
+    transition:opacity .25s ease; padding:20px;
+  }
+  .modal-overlay.show{opacity:1; pointer-events:auto;}
+  .auth-modal{
+    width:100%; max-width:860px; background:var(--paper); border-radius:22px; overflow:hidden;
+    display:grid; grid-template-columns:1fr 1fr; box-shadow:0 30px 80px rgba(0,0,0,0.35);
+    transform:translateY(18px) scale(0.97); opacity:0; transition:transform .3s ease, opacity .3s ease;
+    max-height:92vh;
+  }
+  .modal-overlay.show .auth-modal{transform:translateY(0) scale(1); opacity:1;}
+
+  .auth-visual{
+    background:
+      radial-gradient(circle at 30% 20%, rgba(232,102,61,0.35), transparent 55%),
+      radial-gradient(circle at 80% 80%, rgba(79,163,196,0.3), transparent 50%),
+      linear-gradient(160deg, var(--teal) 0%, var(--teal-2) 70%);
+    color:var(--paper); padding:40px 34px; display:flex; flex-direction:column; justify-content:space-between;
+    position:relative; overflow:hidden;
+  }
+  .auth-visual .route-svg{position:absolute; inset:0; opacity:0.5;}
+  .auth-visual .eyebrow{color:var(--gold);}
+  .auth-visual h3{font-size:28px; line-height:1.2; margin-top:14px; position:relative; max-width:260px;}
+  .auth-perks{position:relative; margin-top:20px;}
+  .auth-perk{display:flex; align-items:center; gap:10px; font-size:13.5px; color:rgba(251,248,241,0.85); margin-bottom:12px;}
+  .auth-perk .pi{
+    width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,0.14); display:flex;
+    align-items:center; justify-content:center; font-size:13px; flex-shrink:0;
+  }
+  .auth-quote{
+    position:relative; font-family:'Fraunces',serif; font-style:italic; font-size:14px; color:rgba(251,248,241,0.65);
+    border-left:2px solid var(--coral); padding-left:12px; margin-top:24px;
+  }
+
+  .auth-form-wrap{padding:38px 36px; overflow-y:auto; position:relative;}
+  .modal-close{
+    position:absolute; top:18px; right:18px; width:32px; height:32px; border-radius:50%;
+    background:var(--sand); display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink);
+  }
+  .modal-close:hover{background:var(--line);}
+  .auth-toggle-row{
+    display:flex; background:var(--sand); border-radius:999px; padding:4px; margin-bottom:26px; gap:4px;
+  }
+  .auth-toggle-row button{
+    flex:1; padding:9px; border-radius:999px; background:transparent; font-size:13.5px; font-weight:600;
+    color:rgba(14,46,43,0.55); transition:.15s;
+  }
+  .auth-toggle-row button.active{background:var(--white); color:var(--ink); box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+
+  .auth-form-wrap h2{font-size:23px; margin-bottom:4px;}
+  .auth-form-wrap .sub-txt{font-size:13.5px; color:rgba(14,46,43,0.55); margin-bottom:22px;}
+
+  .social-row{display:flex; gap:10px; margin-bottom:20px;}
+  .social-btn{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px;
+    border:1px solid var(--line); border-radius:10px; font-size:13.5px; font-weight:600; background:var(--white); color:var(--ink);
+  }
+  .social-btn:hover{border-color:var(--sky); background:var(--sand);}
+
+  .divider{
+    display:flex; align-items:center; gap:12px; font-size:11.5px; color:rgba(14,46,43,0.45);
+    text-transform:uppercase; letter-spacing:0.06em; margin-bottom:20px;
+  }
+  .divider::before, .divider::after{content:''; flex:1; height:1px; background:var(--line);}
+
+  .auth-field{margin-bottom:16px;}
+  .auth-field label{display:block; font-size:12.5px; font-weight:600; color:rgba(14,46,43,0.7); margin-bottom:6px;}
+  .input-wrap{
+    display:flex; align-items:center; gap:8px; border:1.5px solid var(--line); border-radius:10px;
+    padding:11px 14px; background:var(--white); transition:.15s;
+  }
+  .input-wrap:focus-within{border-color:var(--coral); box-shadow:0 0 0 3px rgba(232,102,61,0.1);}
+  .input-wrap .pfx{color:rgba(14,46,43,0.4); font-size:14px;}
+  .input-wrap input{border:none; outline:none; background:transparent; width:100%; font-size:14.5px; color:var(--ink);}
+  .field-error{font-size:12px; color:var(--coral-dark); margin-top:5px; display:none;}
+  .auth-field.invalid .input-wrap{border-color:var(--coral-dark);}
+  .auth-field.invalid .field-error{display:block;}
+
+  .auth-row-between{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; font-size:13px;}
+  .remember{display:flex; align-items:center; gap:7px; color:rgba(14,46,43,0.65);}
+  .remember input{accent-color:var(--coral);}
+  .forgot-link{color:var(--sky); font-weight:600;}
+  .forgot-link:hover{text-decoration:underline;}
+
+  .auth-foot-txt{text-align:center; font-size:13.5px; color:rgba(14,46,43,0.6); margin-top:18px;}
+  .auth-foot-txt button{color:var(--coral-dark); font-weight:700;}
+  .auth-foot-txt button:hover{text-decoration:underline;}
+
+  .signedin-menu{display:flex; align-items:center; gap:10px;}
+  .avatar-chip{
+    width:38px; height:38px; border-radius:50%; background:var(--coral); color:#fff; font-weight:700;
+    display:flex; align-items:center; justify-content:center; font-size:14px; font-family:'Fraunces',serif;
+  }
+
+  @media (max-width:720px){
+    .auth-modal{grid-template-columns:1fr;}
+    .auth-visual{display:none;}
+    .auth-form-wrap{padding:30px 22px;}
+  }
+
+  /* responsive */
+  @media (max-width:980px){
+    .field-row{grid-template-columns:repeat(2,1fr);}
+    .hotel-grid, .pkg-grid, .review-grid{grid-template-columns:repeat(2,1fr);}
+    .feat-grid{grid-template-columns:repeat(2,1fr);}
+    .steps{grid-template-columns:repeat(2,1fr);}
+    .booking-layout{grid-template-columns:1fr;}
+    .dash-layout{grid-template-columns:1fr;}
+    .dash-nav{display:flex; overflow-x:auto; gap:6px;}
+    .foot-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:640px){
+    nav.main-nav{display:none;}
+    .field-row{grid-template-columns:1fr;}
+    .hotel-grid, .pkg-grid, .review-grid, .feat-grid, .steps, .admin-grid, .stat-grid{grid-template-columns:1fr;}
+    .ticket{grid-template-columns:1fr;}
+    .ticket-side{align-items:flex-start; border-left:none; border-top:2px dashed rgba(14,46,43,0.2);}
+    .foot-grid{grid-template-columns:1fr;}
+    .booking-row{grid-template-columns:1fr; text-align:left;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="site">
+    <div class="site-inner">
+      <div class="logo"><span class="mark">✈</span>Voyageur</div>
+      <nav class="main-nav">
+        <button class="navlink active" data-view="home">Explore</button>
+        <button class="navlink" data-view="results">Flights</button>
+        <button class="navlink" data-view="hotels">Hotels</button>
+        <button class="navlink" data-view="packages">Packages</button>
+        <button class="navlink" data-view="dashboard">My Trips</button>
+      </nav>
+      <div class="header-actions">
+        <select id="currencySelect" title="Preferred currency"></select>
+        <button class="icon-btn" data-view="wishlist" title="Saved trips">♥<span class="badge-count" id="wishCount">2</span></button>
+        <button class="icon-btn" title="Notifications" id="notifBtn">🔔</button>
+        <div id="authSlot">
+          <button class="btn btn-ghost btn-sm" id="signInBtn">Sign in</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+  <!-- ================= HOME VIEW ================= -->
+  <div class="view active" id="view-home">
+    <section class="hero" style="padding-bottom:0;">
+      <div class="hero-inner">
+        <div class="eyebrow">Flights · Hotels · Packages</div>
+        <h1>Wherever it is, <em>book it</em> in three taps.</h1>
+        <p class="sub">Live prices from every major provider, seat-by-seat and room-by-room, with your itinerary confirmed the moment you pay.</p>
+
+        <div class="search-card">
+          <div class="tabs">
+            <button class="tab active" data-tab="flights">✈ Flights</button>
+            <button class="tab" data-tab="hotels">🏨 Hotels</button>
+            <button class="tab" data-tab="packages">🧳 Packages</button>
+          </div>
+          <div class="search-body">
+
+            <!-- Flights search -->
+            <div class="tab-panel" id="panel-flights">
+              <div class="field-row">
+                <div class="field"><label>From</label><input type="text" value="Patna (PAT)"></div>
+                <div class="field"><label>To</label><input type="text" value="Goa (GOI)"></div>
+                <div class="field"><label>Depart</label><input type="date" value="2026-08-14"></div>
+                <div class="field"><label>Return</label><input type="date" value="2026-08-19"></div>
+              </div>
+              <div class="search-actions">
+                <div class="chip-row">
+                  <span class="filter-chip">👤 1 Adult</span>
+                  <span class="filter-chip">💺 Economy</span>
+                  <span class="filter-chip">↔ Round trip</span>
+                </div>
+                <button class="btn btn-primary" onclick="goTo('results')">Search flights</button>
+              </div>
+            </div>
+
+            <!-- Hotels search -->
+            <div class="tab-panel" id="panel-hotels" style="display:none;">
+              <div class="field-row">
+                <div class="field"><label>Destination</label><input type="text" value="Goa, India"></div>
+                <div class="field"><label>Check-in</label><input type="date" value="2026-08-14"></div>
+                <div class="field"><label>Check-out</label><input type="date" value="2026-08-19"></div>
+                <div class="field"><label>Guests</label><input type="text" value="2 Adults, 1 Room"></div>
+              </div>
+              <div class="search-actions">
+                <div class="chip-row">
+                  <span class="filter-chip">⭐ 4+ rating</span>
+                  <span class="filter-chip">🏊 Pool</span>
+                  <span class="filter-chip">🍳 Breakfast incl.</span>
+                </div>
+                <button class="btn btn-primary" onclick="goTo('hotels')">Search hotels</button>
+              </div>
+            </div>
+
+            <!-- Packages search -->
+            <div class="tab-panel" id="panel-packages" style="display:none;">
+              <div class="field-row">
+                <div class="field"><label>Package type</label>
+                  <select><option>Beach getaway</option><option>Mountain trek</option><option>City break</option><option>Honeymoon</option></select>
+                </div>
+                <div class="field"><label>Destination</label><input type="text" value="Anywhere"></div>
+                <div class="field"><label>Duration</label><input type="text" value="5–7 days"></div>
+                <div class="field"><label>Budget</label><input type="text" value="Under ₹60,000"></div>
+              </div>
+              <div class="search-actions">
+                <div class="chip-row">
+                  <span class="filter-chip">🛡 Insurance option</span>
+                  <span class="filter-chip">👨‍👩‍👧 Family friendly</span>
+                </div>
+                <button class="btn btn-primary" onclick="goTo('packages')">Find packages</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat"><b>3.2M+</b><span>Trips booked</span></div>
+          <div class="stat"><b>180+</b><span>Countries covered</span></div>
+          <div class="stat"><b>4.8/5</b><span>Traveler rating</span></div>
+          <div class="stat"><b>24/7</b><span>Trip support</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">How it works</div>
+            <h2>Search, compare, confirmed.</h2>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="num">01</div><h4>Search everything at once</h4><p>Flights, stays and packages pulled live from every connected provider.</p></div>
+          <div class="step"><div class="num">02</div><h4>Compare real prices</h4><p>See every provider's fare side by side — no hidden fees, no guessing.</p></div>
+          <div class="step"><div class="num">03</div><h4>Pick your seat or room</h4><p>Choose exactly where you sit or sleep before you pay a rupee.</p></div>
+          <div class="step"><div class="num">04</div><h4>Confirmed instantly</h4><p>E-ticket and invoice land in your inbox the second payment clears.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured packages -->
+    <section class="section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="kicker">Trending</div><h2>Packages travelers are saving</h2></div>
+          <button class="btn btn-outline btn-sm" data-view="packages">View all packages</button>
+        </div>
+        <div class="pkg-grid" id="homePkgGrid"></div>
+      </div>
+    </section>
+
+    <!-- Advanced features -->
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <div><div class="kicker">Built in</div><h2>Everything a booking needs</h2><p>The details that turn a search into a stress-free trip.</p></div>
+        </div>
+        <div class="feat-grid">
+          <div class="feat"><span class="fi">💱</span><h4>Multi-currency</h4><p>Prices shown in the currency you actually pay in.</p></div>
+          <div class="feat"><span class="fi">🛡</span><h4>Travel insurance</h4><p>Add coverage in one tap during checkout.</p></div>
+          <div class="feat"><span class="fi">⭐</span><h4>Loyalty points</h4><p>Earn on every booking, redeem on the next.</p></div>
+          <div class="feat"><span class="fi">🗺</span><h4>Interactive maps</h4><p>See exactly where your hotel sits before you book.</p></div>
+          <div class="feat"><span class="fi">👥</span><h4>Split payment</h4><p>Each traveler pays their share in one checkout.</p></div>
+          <div class="feat"><span class="fi">🧾</span><h4>Auto invoices</h4><p>PDF invoice generated and emailed after every booking.</p></div>
+          <div class="feat"><span class="fi">🔔</span><h4>Trip alerts</h4><p>Reminders and delay alerts by email and SMS.</p></div>
+          <div class="feat"><span class="fi">📱</span><h4>Mobile ready</h4><p>The full booking flow, comfortable on any screen.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="section-alt">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Traveler reviews</div><h2>Rated by people, not algorithms</h2></div></div>
+        <div class="review-grid">
+          <div class="review-card"><div class="reviewer"><div class="avatar">R</div><div><b>Riya S.</b><div class="stars">★★★★★</div></div></div><p style="font-size:14px; color:rgba(14,46,43,0.75);">Seat map matched the actual plane exactly — no surprises at boarding.</p></div>
+          <div class="review-card"><div class="reviewer"><div class="avatar">A</div><div><b>Arjun M.</b><div class="stars">★★★★★</div></div></div><p style="font-size:14px; color:rgba(14,46,43,0.75);">Split payment saved us from the usual group-trip spreadsheet chaos.</p></div>
+          <div class="review-card"><div class="reviewer"><div class="avatar">S</div><div><b>Sana K.</b><div class="stars">★★★★☆</div></div></div><p style="font-size:14px; color:rgba(14,46,43,0.75);">Invoice was in my inbox before I'd even closed the confirmation screen.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= FLIGHT RESULTS VIEW ================= -->
+  <div class="view" id="view-results">
+    <section style="padding-top:36px;">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="kicker">Patna → Goa · Aug 14–19 · 1 Adult</div><h2>28 flights found</h2></div>
+          <div class="chip-row">
+            <span class="filter-chip">Sort: Price ↑</span>
+            <span class="filter-chip">Nonstop only</span>
+            <span class="filter-chip">Compare prices</span>
+          </div>
+        </div>
+        <div class="results-grid" id="flightResults"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= HOTELS VIEW ================= -->
+  <div class="view" id="view-hotels">
+    <section style="padding-top:36px;">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="kicker">Goa, India · Aug 14–19 · 2 Guests</div><h2>Stays for your trip</h2></div>
+          <div class="chip-row">
+            <span class="filter-chip">⭐ 4+ rating</span>
+            <span class="filter-chip">🗺 View on map</span>
+          </div>
+        </div>
+        <div class="hotel-grid" id="hotelGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= PACKAGES VIEW ================= -->
+  <div class="view" id="view-packages">
+    <section style="padding-top:36px;">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Curated</div><h2>Travel packages</h2></div></div>
+        <div class="pkg-grid" id="pkgGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= WISHLIST VIEW ================= -->
+  <div class="view" id="view-wishlist">
+    <section style="padding-top:36px;">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Saved</div><h2>Your wishlist</h2><p>Trips you've saved to book later.</p></div></div>
+        <div class="results-grid" id="wishGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= BOOKING VIEW ================= -->
+  <div class="view" id="view-booking">
+    <section style="padding-top:36px;">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker" id="bookingKicker">Booking · Step 1 of 2</div><h2>Complete your booking</h2></div></div>
+
+        <div class="booking-layout">
+          <div>
+            <!-- Seat selection -->
+            <div class="panel" id="seatPanel">
+              <h3>Choose your seat</h3>
+              <div class="seat-map" id="seatMap"></div>
+              <div class="legend">
+                <span><span class="sw" style="background:var(--sand); border:1px solid var(--line);"></span>Available</span>
+                <span><span class="sw" style="background:rgba(14,46,43,0.15);"></span>Taken</span>
+                <span><span class="sw" style="background:var(--coral);"></span>Selected</span>
+              </div>
+            </div>
+
+            <!-- Room selection (hotel bookings) -->
+            <div class="panel" id="roomPanel" style="display:none;">
+              <h3>Choose your room</h3>
+              <div id="roomOptions"></div>
+            </div>
+
+            <!-- Traveler split -->
+            <div class="panel">
+              <h3>Split payment</h3>
+              <p style="font-size:13px; color:rgba(14,46,43,0.6); margin-bottom:10px;">Divide this booking between travelers — each pays their share in one checkout.</p>
+              <div id="splitList"></div>
+              <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="addTraveler()">+ Add traveler</button>
+            </div>
+
+            <!-- Add-ons -->
+            <div class="panel">
+              <h3>Add to your trip</h3>
+              <div class="addon-row">
+                <div><b>Travel insurance</b><div style="font-size:12.5px; color:rgba(14,46,43,0.55);">Covers cancellation, delay & medical, ₹499</div></div>
+                <div class="toggle" id="toggle-insurance" onclick="toggleAddon('insurance')"><div class="dot"></div></div>
+              </div>
+              <div class="addon-row">
+                <div><b>Extra baggage (10kg)</b><div style="font-size:12.5px; color:rgba(14,46,43,0.55);">₹899</div></div>
+                <div class="toggle" id="toggle-baggage" onclick="toggleAddon('baggage')"><div class="dot"></div></div>
+              </div>
+              <div class="addon-row">
+                <div><b>Priority boarding</b><div style="font-size:12.5px; color:rgba(14,46,43,0.55);">₹299</div></div>
+                <div class="toggle" id="toggle-priority" onclick="toggleAddon('priority')"><div class="dot"></div></div>
+              </div>
+            </div>
+
+            <!-- Location map -->
+            <div class="panel" id="mapPanel" style="display:none;">
+              <h3>Location</h3>
+              <svg viewBox="0 0 400 160" style="width:100%; border-radius:10px; background:var(--sand);">
+                <path d="M0,110 Q100,60 200,100 T400,90" stroke="var(--sky)" stroke-width="3" fill="none" opacity="0.5"/>
+                <circle cx="210" cy="72" r="9" fill="var(--coral)"/>
+                <circle cx="210" cy="72" r="16" fill="var(--coral)" opacity="0.2"/>
+                <text x="225" y="76" font-size="11" fill="var(--ink)" font-family="IBM Plex Mono">Candolim Beach, Goa</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Summary / payment -->
+          <div>
+            <div class="panel" style="position:sticky; top:90px;">
+              <h3>Payment</h3>
+              <div class="pay-methods">
+                <div class="pay-method active" data-pay="card">💳 Card</div>
+                <div class="pay-method" data-pay="upi">📱 UPI</div>
+                <div class="pay-method" data-pay="paypal">🅿 PayPal</div>
+              </div>
+              <div class="field" style="margin-bottom:10px;"><label>Card number</label><input type="text" value="•••• •••• •••• 4242"></div>
+              <div style="display:flex; gap:10px; margin-bottom:16px;">
+                <div class="field" style="flex:1;"><label>Expiry</label><input type="text" value="09/28"></div>
+                <div class="field" style="flex:1;"><label>CVC</label><input type="text" value="•••"></div>
+              </div>
+
+              <div class="summary-row"><span>Fare / room rate</span><span class="mono" id="sumBase">₹0</span></div>
+              <div class="summary-row"><span>Add-ons</span><span class="mono" id="sumAddons">₹0</span></div>
+              <div class="summary-row"><span>Taxes & fees</span><span class="mono" id="sumTax">₹0</span></div>
+              <div class="summary-row total"><span>Total</span><span class="mono" id="sumTotal">₹0</span></div>
+
+              <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="confirmBooking()">Pay & confirm booking</button>
+              <p style="font-size:11.5px; color:rgba(14,46,43,0.5); margin-top:10px; text-align:center;">Secured checkout via Stripe · Full refund up to 24h before departure</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= CONFIRMATION VIEW ================= -->
+  <div class="view" id="view-confirm">
+    <div class="container">
+      <div class="confirm-box">
+        <div class="confirm-icon">✓</div>
+        <h2>Booking confirmed</h2>
+        <p style="color:rgba(14,46,43,0.6); margin-top:8px;">Your e-ticket and invoice have been emailed to you.</p>
+        <div class="eticket">
+          <div class="eticket-row"><span>Booking ref</span><b class="mono" id="cfRef">VYG-84213</b></div>
+          <div class="eticket-row"><span>Route</span><b>Patna (PAT) → Goa (GOI)</b></div>
+          <div class="eticket-row"><span>Depart</span><b>14 Aug 2026, 06:20</b></div>
+          <div class="eticket-row"><span>Seat</span><b id="cfSeat">14A</b></div>
+          <div class="eticket-row"><span>Total paid</span><b class="mono" id="cfTotal">₹0</b></div>
+        </div>
+        <div style="display:flex; gap:12px; margin-top:24px;">
+          <button class="btn btn-outline btn-block" onclick="downloadInvoice()">⬇ Download invoice (PDF)</button>
+          <button class="btn btn-primary btn-block" data-view="dashboard">View my trips</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD VIEW ================= -->
+  <div class="view" id="view-dashboard">
+    <section style="padding-top:36px;">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Welcome back</div><h2>Your trips</h2></div></div>
+
+        <div class="dash-layout">
+          <div class="dash-nav">
+            <button class="active" data-dash="upcoming">🧳 Upcoming trips</button>
+            <button data-dash="past">🕓 Past bookings</button>
+            <button data-dash="wishlist2">♥ Saved trips</button>
+            <button data-dash="loyalty">⭐ Loyalty points</button>
+            <button data-dash="admin">📊 Admin analytics</button>
+          </div>
+
+          <div>
+            <div class="stat-grid">
+              <div class="stat-box"><b>3</b><span>Upcoming trips</span></div>
+              <div class="stat-box"><b>12</b><span>Trips completed</span></div>
+              <div class="stat-box"><b>2,480</b><span>Loyalty points</span></div>
+              <div class="stat-box"><b>₹1.4L</b><span>Spent this year</span></div>
+            </div>
+
+            <div class="dash-card" id="dash-upcoming">
+              <h3 style="margin-bottom:14px;">Upcoming trips</h3>
+              <div id="upcomingList"></div>
+            </div>
+
+            <div class="dash-card" id="dash-past" style="display:none;">
+              <h3 style="margin-bottom:14px;">Past bookings</h3>
+              <div id="pastList"></div>
+            </div>
+
+            <div class="dash-card" id="dash-wishlist2" style="display:none;">
+              <h3 style="margin-bottom:14px;">Saved trips</h3>
+              <div id="wishList2"></div>
+            </div>
+
+            <div class="dash-card" id="dash-loyalty" style="display:none;">
+              <h3 style="margin-bottom:6px;">Loyalty points</h3>
+              <p style="font-size:13.5px; color:rgba(14,46,43,0.6); margin-bottom:14px;">2,480 / 5,000 to your next Gold reward</p>
+              <div class="points-track"><div class="points-fill" style="width:49%;"></div></div>
+              <p style="font-size:12.5px; color:rgba(14,46,43,0.5); margin-top:6px;">Earn 1 point per ₹100 spent · Redeem from 1,000 points</p>
+            </div>
+
+            <div class="dash-card" id="dash-admin" style="display:none;">
+              <h3 style="margin-bottom:16px;">Admin analytics</h3>
+              <div class="admin-grid">
+                <div class="stat-box"><b>1,204</b><span>Bookings this month</span></div>
+                <div class="stat-box"><b>₹38.2L</b><span>Revenue this month</span></div>
+                <div class="stat-box"><b>94.2%</b><span>Payment success rate</span></div>
+                <div class="stat-box"><b>4.7</b><span>Avg. review score</span></div>
+              </div>
+              <div class="bar-chart" id="adminChart" style="margin-bottom:30px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot-grid">
+        <div>
+          <div class="logo" style="margin-bottom:10px;"><span class="mark">✈</span>Voyageur</div>
+          <p style="font-size:13.5px; max-width:280px; color:rgba(251,248,241,0.6);">A booking platform for flights, hotels and packages — one search, one checkout, one confirmed trip.</p>
+        </div>
+        <div><h5>Product</h5><a href="#" onclick="goTo('results');return false;">Flights</a><a href="#" onclick="goTo('hotels');return false;">Hotels</a><a href="#" onclick="goTo('packages');return false;">Packages</a></div>
+        <div><h5>Account</h5><a href="#" onclick="goTo('dashboard');return false;">My trips</a><a href="#" onclick="goTo('wishlist');return false;">Wishlist</a><a href="#">Loyalty points</a></div>
+        <div><h5>Support</h5><a href="#">Help center</a><a href="#">Cancellations</a><a href="#">Contact us</a></div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Voyageur. Frontend prototype — no live payments processed.</span>
+        <span>Made for search → book → fly.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== Sign in / Sign up modal ===== -->
+<div class="modal-overlay" id="authOverlay">
+  <div class="auth-modal">
+    <div class="auth-visual">
+      <div>
+        <div class="eyebrow">Voyageur account</div>
+        <h3 id="authVisualTitle">Your trips, saved and ready whenever you are.</h3>
+      </div>
+      <div class="auth-perks">
+        <div class="auth-perk"><span class="pi">🧳</span>All bookings & e-tickets in one place</div>
+        <div class="auth-perk"><span class="pi">⭐</span>Earn loyalty points on every trip</div>
+        <div class="auth-perk"><span class="pi">🔔</span>Fare-drop alerts for routes you save</div>
+      </div>
+      <div class="auth-quote">"Booked, saved, done in under a minute."</div>
+    </div>
+
+    <div class="auth-form-wrap">
+      <button class="modal-close" id="authClose" aria-label="Close">✕</button>
+
+      <div class="auth-toggle-row">
+        <button class="active" id="toggleSignin" onclick="setAuthMode('signin')">Sign in</button>
+        <button id="toggleSignup" onclick="setAuthMode('signup')">Create account</button>
+      </div>
+
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="sub-txt" id="authSub">Sign in to view and manage your trips.</p>
+
+      <div class="social-row">
+        <button class="social-btn" onclick="socialAuth('Google')">🔴 Google</button>
+        <button class="social-btn" onclick="socialAuth('Apple')">⬛ Apple</button>
+      </div>
+      <div class="divider">or continue with email</div>
+
+      <form id="authForm" novalidate>
+        <div class="auth-field" id="field-name" style="display:none;">
+          <label>Full name</label>
+          <div class="input-wrap"><span class="pfx">👤</span><input type="text" id="authName" placeholder="Your name" autocomplete="name"></div>
+          <div class="field-error">Please enter your name</div>
+        </div>
+
+        <div class="auth-field" id="field-email">
+          <label>Email address</label>
+          <div class="input-wrap"><span class="pfx">✉</span><input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" value="you@example.com"></div>
+          <div class="field-error">Enter a valid email address</div>
+        </div>
+
+        <div class="auth-field" id="field-password">
+          <label>Password</label>
+          <div class="input-wrap">
+            <span class="pfx">🔒</span>
+            <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
+            <span class="pfx" style="cursor:pointer;" onclick="togglePwd()" id="pwdEye">👁</span>
+          </div>
+          <div class="field-error" id="pwdError">Password must be at least 6 characters</div>
+        </div>
+
+        <div class="auth-row-between">
+          <label class="remember"><input type="checkbox" checked> Remember me</label>
+          <a href="#" class="forgot-link" onclick="showToast('Password reset link sent to your email'); return false;">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Sign in</button>
+      </form>
+
+      <p class="auth-foot-txt" id="authFootTxt">New to Voyageur? <button onclick="setAuthMode('signup')">Create an account</button></p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====================== MOCK DATA ====================== */
+const currencies = {
+  INR:{symbol:'₹', rate:1},
+  USD:{symbol:'$', rate:0.012},
+  EUR:{symbol:'€', rate:0.011},
+  GBP:{symbol:'£', rate:0.0095},
+};
+let currentCurrency = 'INR';
+
+const flights = [
+  {airline:'IndiGo', code:'6E', from:'PAT', to:'GOI', dep:'06:20', arr:'09:10', dur:'2h 50m', stops:'Nonstop', price:6420, rating:4.3},
+  {airline:'Air India', code:'AI', from:'PAT', to:'GOI', dep:'11:05', arr:'15:40', dur:'4h 35m', stops:'1 stop · BOM', price:5180, rating:4.1},
+  {airline:'Vistara', code:'UK', from:'PAT', to:'GOI', dep:'14:30', arr:'17:25', dur:'2h 55m', stops:'Nonstop', price:7350, rating:4.6},
+  {airline:'SpiceJet', code:'SG', from:'PAT', to:'GOI', dep:'19:45', arr:'23:50', dur:'4h 05m', stops:'1 stop · HYD', price:4990, rating:3.9},
+];
+
+const hotels = [
+  {name:'Candolim Beach Resort', loc:'Candolim, Goa', rating:4.6, reviews:1204, price:5200, tag:'Beachfront'},
+  {name:'Panjim Heritage Inn', loc:'Fontainhas, Panjim', rating:4.3, reviews:812, price:3100, tag:'Boutique'},
+  {name:'Palm Grove Villas', loc:'Anjuna, Goa', rating:4.8, reviews:640, price:8900, tag:'Villa · Pool'},
+  {name:'Baga Bay Suites', loc:'Baga, Goa', rating:4.1, reviews:955, price:4300, tag:'Nightlife nearby'},
+  {name:'Mandovi Riverside', loc:'Old Goa', rating:4.4, reviews:530, price:3800, tag:'River view'},
+  {name:'Sunset Cliff Cottages', loc:'Vagator, Goa', rating:4.7, reviews:410, price:6700, tag:'Sea view'},
+];
+
+const packages = [
+  {name:'Goa Beach Escape', days:'5D / 4N', desc:'Flights + beachfront stay + sunset cruise included.', price:24999},
+  {name:'Manali Mountain Trail', days:'6D / 5N', desc:'Snow trek, bonfire nights and valley stays.', price:19999},
+  {name:'Kerala Backwaters', days:'4D / 3N', desc:'Houseboat stay, spice plantation tour, flights.', price:21499},
+  {name:'Rajasthan Royal Trail', days:'7D / 6N', desc:'Jaipur, Udaipur & Jodhpur — palace stays included.', price:32999},
+  {name:'Andaman Island Hop', days:'5D / 4N', desc:'Scuba session, island ferries, beach resort.', price:28999},
+  {name:'Himachal Honeymoon', days:'6D / 5N', desc:'Manali + Shimla couple retreat, candlelight dinner.', price:26999},
+];
+
+let bookingContext = { type:'flight', base:0, item:null };
+let selectedSeat = null;
+let travelers = [ {name:'You', share:100} ];
+let addons = { insurance:false, baggage:false, priority:false };
+let wishlist = new Set([0,2]);
+
+/* ====================== UTIL ====================== */
+function fmt(amountINR){
+  const c = currencies[currentCurrency];
+  const val = amountINR * c.rate;
+  const decimals = currentCurrency === 'INR' ? 0 : 2;
+  return c.symbol + val.toLocaleString(undefined,{minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function goTo(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.navlink').forEach(n=>n.classList.toggle('active', n.dataset.view===view));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('[data-view]').forEach(el=>{
+  el.addEventListener('click', ()=> goTo(el.dataset.view));
+});
+
+/* Currency select */
+const curSel = document.getElementById('currencySelect');
+Object.keys(currencies).forEach(code=>{
+  const o = document.createElement('option'); o.value=code; o.textContent = code;
+  curSel.appendChild(o);
+});
+curSel.addEventListener('change', e=>{
+  currentCurrency = e.target.value;
+  renderFlights(); renderHotels(); renderPackages(); renderHomePkg(); renderWishlist();
+  showToast('Prices shown in ' + currentCurrency);
+});
+
+document.getElementById('notifBtn').addEventListener('click', ()=>{
+  showToast('🔔 Trip alerts: fare drop on Patna → Goa, ₹420 cheaper');
+});
+
+/* Tabs on hero search card */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    ['flights','hotels','packages'].forEach(k=>{
+      document.getElementById('panel-'+k).style.display = (k===tab.dataset.tab) ? 'block' : 'none';
+    });
+  });
+});
+
+/* ====================== RENDER: FLIGHTS ====================== */
+function renderFlights(){
+  const el = document.getElementById('flightResults');
+  el.innerHTML = flights.map((f,i)=>`
+    <div class="ticket">
+      <div class="ticket-main">
+        <div class="ticket-top">
+          <div class="airline-tag">${f.code}</div>
+          <div class="ticket-route">
+            <div class="route-point"><b>${f.dep}</b><span>${f.from}</span></div>
+            <div class="route-line"></div>
+            <div class="route-point"><b>${f.arr}</b><span>${f.to}</span></div>
+          </div>
+        </div>
+        <div class="ticket-meta">
+          <span><b>${f.airline}</b></span>
+          <span>${f.dur}</span>
+          <span>${f.stops}</span>
+          <span class="stars">${'★'.repeat(Math.round(f.rating))}${'☆'.repeat(5-Math.round(f.rating))} ${f.rating}</span>
+        </div>
+      </div>
+      <div class="ticket-side">
+        <div class="price">${fmt(f.price)}<span>per traveler</span></div>
+        <button class="btn btn-primary btn-sm" onclick="startBooking('flight', ${i})">Select seat →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ====================== RENDER: HOTELS ====================== */
+function renderHotels(){
+  const el = document.getElementById('hotelGrid');
+  el.innerHTML = hotels.map((h,i)=>`
+    <div class="hotel-card">
+      <div class="save-heart" onclick="toggleWish(${i},this)">${wishlist.has(i)?'♥':'♡'}</div>
+      <div class="hotel-img"><span class="loc-pin">📍 ${h.loc}</span></div>
+      <div class="hotel-body">
+        <h4>${h.name}</h4>
+        <div class="loc stars">${'★'.repeat(Math.round(h.rating))}${'☆'.repeat(5-Math.round(h.rating))} ${h.rating} · ${h.reviews} reviews</div>
+        <span class="filter-chip" style="font-size:11.5px;">${h.tag}</span>
+        <div class="hotel-foot">
+          <div class="price">${fmt(h.price)}<span>per night</span></div>
+          <button class="btn btn-primary btn-sm" onclick="startBooking('hotel', ${i})">Choose room</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ====================== RENDER: PACKAGES ====================== */
+function pkgCard(p,i){
+  return `
+    <div class="pkg-card">
+      <span class="pkg-days">${p.days}</span>
+      <h4>${p.name}</h4>
+      <p>${p.desc}</p>
+      <div style="display:flex; justify-content:space-between; align-items:center; position:relative;">
+        <div class="price" style="color:var(--paper);">${fmt(p.price)}</div>
+        <button class="btn btn-ghost btn-sm" onclick="startBooking('package', ${i})">Book trip</button>
+      </div>
+    </div>`;
+}
+function renderPackages(){ document.getElementById('pkgGrid').innerHTML = packages.map(pkgCard).join(''); }
+function renderHomePkg(){ document.getElementById('homePkgGrid').innerHTML = packages.slice(0,3).map(pkgCard).join(''); }
+
+/* ====================== WISHLIST ====================== */
+function toggleWish(i, el){
+  if(wishlist.has(i)){ wishlist.delete(i); el.textContent='♡'; showToast('Removed from wishlist'); }
+  else { wishlist.add(i); el.textContent='♥'; showToast('Saved to wishlist'); }
+  document.getElementById('wishCount').textContent = wishlist.size;
+  renderWishlist();
+}
+function renderWishlist(){
+  const el = document.getElementById('wishGrid');
+  const items = [...wishlist].map(i=>hotels[i]).filter(Boolean);
+  el.innerHTML = items.length ? items.map((h,idx)=>`
+    <div class="ticket">
+      <div class="ticket-main">
+        <div class="ticket-top"><div class="airline-tag">🏨</div><div><b>${h.name}</b><div class="loc" style="font-size:12.5px; color:rgba(14,46,43,0.55);">${h.loc}</div></div></div>
+        <div class="ticket-meta"><span class="stars">${'★'.repeat(Math.round(h.rating))} ${h.rating}</span><span>${h.tag}</span></div>
+      </div>
+      <div class="ticket-side"><div class="price">${fmt(h.price)}<span>per night</span></div><button class="btn btn-primary btn-sm" onclick="goTo('hotels')">View</button></div>
+    </div>`).join('') : `<p style="color:rgba(14,46,43,0.55);">No saved trips yet — tap the heart on any hotel to save it here.</p>`;
+  document.getElementById('wishCount').textContent = wishlist.size;
+}
+
+/* ====================== BOOKING FLOW ====================== */
+function startBooking(type, index){
+  bookingContext.type = type;
+  selectedSeat = null;
+  addons = { insurance:false, baggage:false, priority:false };
+  ['insurance','baggage','priority'].forEach(k=>document.getElementById('toggle-'+k).classList.remove('on'));
+
+  document.getElementById('seatPanel').style.display = type==='flight' ? 'block' : 'none';
+  document.getElementById('roomPanel').style.display = type==='hotel' ? 'block' : 'none';
+  document.getElementById('mapPanel').style.display = type==='hotel' ? 'block' : 'none';
+
+  if(type==='flight'){
+    bookingContext.item = flights[index];
+    bookingContext.base = flights[index].price;
+    document.getElementById('bookingKicker').textContent = `${flights[index].from} → ${flights[index].to} · ${flights[index].airline}`;
+    renderSeatMap();
+  } else if(type==='hotel'){
+    bookingContext.item = hotels[index];
+    bookingContext.base = hotels[index].price * 5; // 5 nights
+    document.getElementById('bookingKicker').textContent = `${hotels[index].name} · 5 nights`;
+    renderRoomOptions();
+  } else {
+    bookingContext.item = packages[index];
+    bookingContext.base = packages[index].price;
+    document.getElementById('bookingKicker').textContent = `${packages[index].name} · ${packages[index].days}`;
+  }
+  renderSplit();
+  updateSummary();
+  goTo('booking');
+}
+
+function renderSeatMap(){
+  const map = document.getElementById('seatMap');
+  const taken = new Set([3,7,12,18,22]);
+  let html = '';
+  for(let i=0;i<24;i++){
+    const cls = taken.has(i) ? 'seat taken' : 'seat avail';
+    html += `<div class="${cls}" data-seat="${i}" onclick="pickSeat(${i}, this)">${String.fromCharCode(65+(i%6))}${Math.floor(i/6)+1}</div>`;
+  }
+  map.innerHTML = html;
+}
+function pickSeat(i, el){
+  if(el.classList.contains('taken')) return;
+  document.querySelectorAll('.seat.selected').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSeat = el.textContent;
+  showToast('Seat ' + selectedSeat + ' selected');
+}
+
+function renderRoomOptions(){
+  const rooms = [
+    {name:'Deluxe Room', desc:'City view, king bed', extra:0},
+    {name:'Sea View Room', desc:'Balcony, king bed', extra:1500},
+    {name:'Suite', desc:'Separate living area, sea view', extra:3800},
+  ];
+  const el = document.getElementById('roomOptions');
+  el.innerHTML = rooms.map((r,i)=>`
+    <div class="room-option ${i===0?'selected':''}" onclick="pickRoom(this, ${r.extra})">
+      <div><b>${r.name}</b><div style="font-size:12.5px; color:rgba(14,46,43,0.55);">${r.desc}</div></div>
+      <div class="mono">+${fmt(r.extra)}</div>
+    </div>`).join('');
+  bookingContext.roomExtra = 0;
+}
+function pickRoom(el, extra){
+  document.querySelectorAll('.room-option').forEach(r=>r.classList.remove('selected'));
+  el.classList.add('selected');
+  bookingContext.roomExtra = extra;
+  updateSummary();
+}
+
+function renderSplit(){
+  const el = document.getElementById('splitList');
+  el.innerHTML = travelers.map((t,i)=>`
+    <div class="travelers-split">
+      <span>${t.name}</span><span class="mono">${t.share}%</span>
+    </div>`).join('');
+}
+function addTraveler(){
+  if(travelers.length>=4){ showToast('Max 4 travelers per split'); return; }
+  travelers.push({name:'Traveler '+travelers.length, share:0});
+  const even = Math.floor(100/travelers.length);
+  travelers.forEach((t,i)=> t.share = i===travelers.length-1 ? 100-(even*(travelers.length-1)) : even);
+  renderSplit();
+  showToast('Traveler added — split updated');
+}
+
+function toggleAddon(key){
+  addons[key] = !addons[key];
+  document.getElementById('toggle-'+key).classList.toggle('on', addons[key]);
+  updateSummary();
+}
+
+document.querySelectorAll('.pay-method').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    document.querySelectorAll('.pay-method').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+  });
+});
+
+function addonTotal(){
+  let t = 0;
+  if(addons.insurance) t += 499;
+  if(addons.baggage) t += 899;
+  if(addons.priority) t += 299;
+  return t;
+}
+function updateSummary(){
+  const base = bookingContext.base + (bookingContext.roomExtra||0);
+  const ad = addonTotal();
+  const tax = Math.round(base*0.05);
+  const total = base+ad+tax;
+  document.getElementById('sumBase').textContent = fmt(base);
+  document.getElementById('sumAddons').textContent = fmt(ad);
+  document.getElementById('sumTax').textContent = fmt(tax);
+  document.getElementById('sumTotal').textContent = fmt(total);
+}
+
+function confirmBooking(){
+  if(bookingContext.type==='flight' && !selectedSeat){
+    showToast('Please select a seat first'); return;
+  }
+  const ref = 'VYG-' + Math.floor(10000+Math.random()*89999);
+  document.getElementById('cfRef').textContent = ref;
+  document.getElementById('cfSeat').textContent = selectedSeat || '—';
+  document.getElementById('cfTotal').textContent = document.getElementById('sumTotal').textContent;
+  goTo('confirm');
+  showToast('Booking confirmed — e-ticket emailed');
+}
+function downloadInvoice(){
+  showToast('📄 Invoice PDF generated and emailed');
+}
+
+/* ====================== DASHBOARD ====================== */
+document.querySelectorAll('.dash-nav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.dash-nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['upcoming','past','wishlist2','loyalty','admin'].forEach(k=>{
+      document.getElementById('dash-'+k).style.display = (k===btn.dataset.dash) ? 'block' : 'none';
+    });
+  });
+});
+
+function renderDashboardLists(){
+  const upcoming = [
+    {title:'Patna → Goa', sub:'14 Aug 2026 · Flight · Seat 14A', status:'upcoming'},
+    {title:'Candolim Beach Resort', sub:'14–19 Aug 2026 · Sea View Room', status:'upcoming'},
+    {title:'Kerala Backwaters Package', sub:'02–05 Sep 2026 · 4D/3N', status:'upcoming'},
+  ];
+  const past = [
+    {title:'Delhi → Manali', sub:'Mar 2026 · Flight · Completed', status:'completed'},
+    {title:'Panjim Heritage Inn', sub:'Jan 2026 · 3 nights · Completed', status:'completed'},
+  ];
+  document.getElementById('upcomingList').innerHTML = upcoming.map(row).join('');
+  document.getElementById('pastList').innerHTML = past.map(row).join('');
+  document.getElementById('wishList2').innerHTML = document.getElementById('wishGrid').innerHTML || '<p style="color:rgba(14,46,43,0.55);">No saved trips yet.</p>';
+
+  function row(b){
+    return `<div class="booking-row">
+      <div class="airline-tag" style="width:34px;height:34px;font-size:12px;">✈</div>
+      <div><b>${b.title}</b><div style="font-size:12.5px; color:rgba(14,46,43,0.55);">${b.sub}</div></div>
+      <span class="status-pill ${b.status}">${b.status}</span>
+      <button class="btn btn-outline btn-sm">${b.status==='upcoming' ? 'Manage' : 'Rebook'}</button>
+    </div>`;
+  }
+}
+
+function renderAdminChart(){
+  const data = [62,74,58,91,83,102,76];
+  const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const max = Math.max(...data);
+  document.getElementById('adminChart').innerHTML = data.map((v,i)=>
+    `<div class="bar" style="height:${(v/max*100)}%;"><span>${labels[i]}</span></div>`
+  ).join('');
+}
+
+/* ====================== AUTH MODAL ====================== */
+let authMode = 'signin';
+let isSignedIn = false;
+
+const authOverlay = document.getElementById('authOverlay');
+document.getElementById('signInBtn')?.addEventListener('click', openAuth);
+document.getElementById('authClose').addEventListener('click', closeAuth);
+authOverlay.addEventListener('click', e=>{ if(e.target === authOverlay) closeAuth(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && authOverlay.classList.contains('show')) closeAuth(); });
+
+function openAuth(){
+  authOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  setTimeout(()=>document.getElementById('authEmail').focus(), 200);
+}
+function closeAuth(){
+  authOverlay.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function setAuthMode(mode){
+  authMode = mode;
+  const isSignup = mode === 'signup';
+  document.getElementById('toggleSignin').classList.toggle('active', !isSignup);
+  document.getElementById('toggleSignup').classList.toggle('active', isSignup);
+  document.getElementById('field-name').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('authTitle').textContent = isSignup ? 'Create your account' : 'Welcome back';
+  document.getElementById('authSub').textContent = isSignup
+    ? 'A few details and your trips are all in one place.'
+    : 'Sign in to view and manage your trips.';
+  document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create account' : 'Sign in';
+  document.getElementById('authVisualTitle').textContent = isSignup
+    ? 'Join in seconds. Book in minutes.'
+    : 'Your trips, saved and ready whenever you are.';
+  document.getElementById('pwdError').textContent = isSignup
+    ? 'Password must be at least 6 characters'
+    : 'Enter your password to sign in';
+  document.getElementById('authFootTxt').innerHTML = isSignup
+    ? `Already have an account? <button onclick="setAuthMode('signin')">Sign in</button>`
+    : `New to Voyageur? <button onclick="setAuthMode('signup')">Create an account</button>`;
+  document.getElementById('authPassword').autocomplete = isSignup ? 'new-password' : 'current-password';
+  clearAuthErrors();
+}
+
+function togglePwd(){
+  const inp = document.getElementById('authPassword');
+  const eye = document.getElementById('pwdEye');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  eye.textContent = show ? '🙈' : '👁';
+}
+
+function clearAuthErrors(){
+  ['field-name','field-email','field-password'].forEach(id=>document.getElementById(id).classList.remove('invalid'));
+}
+
+function socialAuth(provider){
+  closeAuth();
+  finishSignIn(provider === 'Google' ? 'you@gmail.com' : 'you@icloud.com');
+  showToast(`Signed in with ${provider}`);
+}
+
+document.getElementById('authForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  clearAuthErrors();
+  const name = document.getElementById('authName').value.trim();
+  const email = document.getElementById('authEmail').value.trim();
+  const pwd = document.getElementById('authPassword').value;
+  let valid = true;
+
+  if(authMode === 'signup' && name.length < 2){
+    document.getElementById('field-name').classList.add('invalid'); valid = false;
+  }
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if(!emailOk){
+    document.getElementById('field-email').classList.add('invalid'); valid = false;
+  }
+  if(pwd.length < 6){
+    document.getElementById('field-password').classList.add('invalid'); valid = false;
+  }
+  if(!valid) return;
+
+  closeAuth();
+  finishSignIn(email, name);
+  showToast(authMode === 'signup' ? 'Account created — welcome to Voyageur' : 'Signed in successfully');
+});
+
+function finishSignIn(email, name){
+  isSignedIn = true;
+  const displayName = name || email.split('@')[0];
+  const initial = displayName.charAt(0).toUpperCase();
+  document.getElementById('authSlot').innerHTML = `
+    <div class="signedin-menu">
+      <div class="avatar-chip" title="${displayName}">${initial}</div>
+      <button class="btn btn-ghost btn-sm" id="myTripsBtn">My trips</button>
+    </div>`;
+  document.getElementById('myTripsBtn').addEventListener('click', ()=> goTo('dashboard'));
+  goTo('dashboard');
+}
+
+/* ====================== INIT ====================== */
+function init(){
+  curSel.value = 'INR';
+  renderFlights();
+  renderHotels();
+  renderPackages();
+  renderHomePkg();
+  renderWishlist();
+  renderDashboardLists();
+  renderAdminChart();
+}
+init();
+</script>
+</body>
+</html>
